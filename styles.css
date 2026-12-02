@@ -376,21 +376,66 @@ strong { font-weight: 650; }
 
 /* ============ 打印 / PDF 归档 ============ */
 @media print {
-  @page { size: A4; margin: 14mm 12mm; }
-  html, body { background: #fff !important; color: #000 !important; font-size: 10.5pt; }
-  .sidebar, .mobile-menu-btn, .scroll-progress, .back-top, .print-btn, .hero-orbit, .hero-cta { display: none !important; }
+  @page { size: A4; margin: 12mm 11mm; }
+  html, body { background: #fff !important; color: #000 !important; font-size: 9pt; }
+
+  /* 界面控件不打印 */
+  .sidebar, .mobile-menu-btn, .scroll-progress, .back-top, .print-btn,
+  .hero-orbit, .hero-cta { display: none !important; }
   .main { margin: 0; }
-  .section { max-width: none; padding: 12px 0 18px; page-break-before: auto; }
-  .section + .section { border-top: 1px solid #bbb; }
-  .hero { min-height: auto; padding: 0 0 16px; }
-  .hero h1 { font-size: 28pt; }
-  .hero-meta { margin-top: 24px; }
-  .card, .stat, .loop-card, .reflect-card, .road-item, .pain, .mini-card { box-shadow: none !important; break-inside: avoid; }
-  .block { break-inside: auto; padding: 12px 0; }
-  .table-wrap { overflow: visible; }
+
+  /* 每个大章节独占新页：封面 → 01 → 02 → 03 → 04 → 05 */
+  .section { max-width: none; padding: 8px 0 12px; break-inside: auto; }
+  .section + .section { break-before: page; page-break-before: always; border-top: none; }
+
+  /* 标题与紧随的内容绑定，杜绝标题落在页尾 */
+  .section-head, .block-title { break-after: avoid; page-break-after: avoid; }
+  .section-head, h1, h2, h3 { break-inside: avoid; }
+
+  /* 图表 / 表格 / 卡片整体不跨页撕裂 */
+  /* 表格/图形类整体不撕裂；外层 card 允许跨页以填充空白 */
+  .stat, .loop-card, .reflect-card, .road-item, .pain, .mini-card,
+  .case-card, .radar-layout, .radar-box, .flow-wrap, .table-wrap,
+  .data-table, .profile-grid, .reflection-grid, .loop-grid, .roadmap-line {
+    break-inside: avoid; page-break-inside: avoid;
+  }
+  .card { box-shadow: none !important; }
+  /* 三个案例成组不拆页 */
+  .cards-3, .cards-2.compact { break-inside: avoid; page-break-inside: avoid; }
+  /* block 自然流动，避免每页大片空白 */
+  .block { padding: 5px 0; margin-bottom: 4px; break-inside: auto; page-break-inside: auto; }
+  .block-title { font-size: 12pt; margin: 0 0 5px; }
+
+  /* —— 统一压缩间距：消除屏幕版遗留的大留白 —— */
+  .section-head { margin-bottom: 8px; }
+  .section-head p { margin-top: 4px; }
+  .profile-grid, .stat-row, .cards-3, .loop-grid, .reflection-grid,
+  .roadmap-line, .support-grid { margin-top: 4px; margin-bottom: 6px; gap: 8px; }
+  .case-card, .loop-card, .pain, .mini-card, .stat { padding: 8px 10px; }
+  .case-card h3, .loop-card h4, .pain h4 { font-size: 10pt; margin: 0 0 4px; }
+  .case-card p, .loop-card ul, .pain p, .mini-card p { font-size: 8.6pt; line-height: 1.35; }
+  .loop-card ul { margin-bottom: 4px; }
+  .loop-card li, .block p { margin-bottom: 4px; }
+  .block-intro, .block-footnote { font-size: 8.8pt; }
+  .block-footnote { margin-top: 5px !important; }
+  .stat strong { font-size: 22pt; }
+  .stat span { font-size: 8pt; margin-top: 2px; }
+  .radar-layout { gap: 10px; margin-top: 4px; }
+  .table-wrap { margin: 5px 0; }
+  .data-table th, .data-table td { padding: 4px 7px; font-size: 8.4pt; }
+  .flow-wrap { padding: 6px 2px; }
+  .flow-step { padding: 6px 5px; }
   .data-table th { background: #eee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .poly-old, .poly-new, .swatch, .loop-card, .pain, .reflect-card { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .reveal { opacity: 1 !important; transform: none !important; }
   a { color: #000; text-decoration: none; }
   .flow-wrap { flex-wrap: wrap; overflow: visible; }
+
+  /* 封面独占整页 */
+  .hero { min-height: auto; padding: 0; break-after: page; page-break-after: always; }
+  .hero h1 { font-size: 28pt; }
+  .hero-meta { margin-top: 24px; }
+
+  /* 页脚跟随最后一章，避免单独成页 */
+  .page-footer { break-before: avoid; page-break-before: avoid; margin-top: 12px; padding-top: 8px; font-size: 8.5pt; }
 }
